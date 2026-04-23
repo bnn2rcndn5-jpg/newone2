@@ -1,0 +1,607 @@
+smldn-fitness-render/
+├── server.js
+├── package.json
+├── render.yaml
+├── public/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── manifest.json
+└── README.md
+{
+  "name": "smldn-fitness",
+  "version": "1.0.0",
+  "description": "SMLDN - Professional Fitness App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["fitness", "workout", "nutrition"],
+  "author": "StayMaintainingLDN",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "compression": "^1.7.4",
+    "helmet": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+const express = require('express');
+const path = require('path');
+const compression = require('compression');
+const helmet = require('helmet');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Security and performance middleware
+app.use(helmet({
+    contentSecurityPolicy: false,
+}));
+app.use(compression());
+
+// Serve static files
+app.use(express.static(path.join(__dirname, 'public'), {
+    maxAge: '1d',
+    etag: true
+}));
+
+// API Routes (for future expansion)
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'healthy', timestamp: new Date().toISOString() });
+});
+
+// Catch-all route - serve index.html for all routes (SPA support)
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.listen(PORT, () => {
+    console.log(`🏋️ SMLDN Fitness running on port ${PORT}`);
+});
+
+services:
+  - type: web
+    name: smldn-fitness
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+    healthCheckPath: /api/health
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SMLDN - Elite Fitness Training</title>
+    <meta name="description" content="Professional fitness training platform powered by AI">
+    <meta name="theme-color" content="#FF4500">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-wrapper">
+        
+        <!-- Splash/Loading Screen -->
+        <div class="splash-screen" id="splashScreen">
+            <div class="splash-content">
+                <div class="splash-logo">
+                    <div class="logo-text">SMLDN</div>
+                    <div class="logo-subtitle">ELITE TRAINING</div>
+                </div>
+                <div class="loading-bar">
+                    <div class="loading-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onboarding Flow -->
+        <div class="screen" id="onboardingScreen">
+            <div class="onboarding-container">
+                
+                <!-- Step 1: Welcome -->
+                <div class="onboarding-step active" data-step="1">
+                    <div class="onboarding-hero">
+                        <div class="hero-badge">SMLDN</div>
+                        <h1 class="hero-title">Train Like<br>An Athlete</h1>
+                        <p class="hero-subtitle">AI-powered workouts designed for maximum results</p>
+                    </div>
+                    <div class="onboarding-image">
+                        <div class="image-placeholder">
+                            <svg viewBox="0 0 200 200" class="hero-svg">
+                                <circle cx="100" cy="100" r="80" fill="#FF4500" opacity="0.1"/>
+                                <text x="100" y="115" text-anchor="middle" font-size="60">💪</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="onboarding-footer">
+                        <button class="btn-primary" onclick="nextOnboardingStep()">
+                            Get Started
+                            <span class="btn-icon">→</span>
+                        </button>
+                        <p class="terms-text">By continuing, you agree to our Terms & Privacy Policy</p>
+                    </div>
+                </div>
+
+                <!-- Step 2: Personal Details -->
+                <div class="onboarding-step" data-step="2">
+                    <div class="step-header">
+                        <button class="back-btn" onclick="prevOnboardingStep()">←</button>
+                        <div class="step-progress">
+                            <div class="progress-bar" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h2 class="step-title">About You</h2>
+                        <p class="step-description">Help us personalize your experience</p>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" id="userName" placeholder="John Doe">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-input" id="userAge" placeholder="25">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Gender</label>
+                                <select class="form-input" id="userGender">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Weight (kg)</label>
+                                <input type="number" class="form-input" id="userWeight" placeholder="70">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Height (cm)</label>
+                                <input type="number" class="form-input" id="userHeight" placeholder="175">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step-footer">
+                        <button class="btn-primary" onclick="nextOnboardingStep()">
+                            Continue
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Fitness Goals -->
+                <div class="onboarding-step" data-step="3">
+                    <div class="step-header">
+                        <button class="back-btn" onclick="prevOnboardingStep()">←</button>
+                        <div class="step-progress">
+                            <div class="progress-bar" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h2 class="step-title">Your Goal</h2>
+                        <p class="step-description">What do you want to achieve?</p>
+                        
+                        <div class="goal-grid">
+                            <div class="goal-card" onclick="selectGoal(this, 'weight-loss')">
+                                <div class="goal-icon">🔥</div>
+                                <div class="goal-name">Weight Loss</div>
+                                <div class="goal-desc">Burn fat & get lean</div>
+                            </div>
+                            <div class="goal-card" onclick="selectGoal(this, 'muscle-gain')">
+                                <div class="goal-icon">💪</div>
+                                <div class="goal-name">Build Muscle</div>
+                                <div class="goal-desc">Gain strength & size</div>
+                            </div>
+                            <div class="goal-card" onclick="selectGoal(this, 'endurance')">
+                                <div class="goal-icon">🏃</div>
+                                <div class="goal-name">Endurance</div>
+                                <div class="goal-desc">Improve stamina</div>
+                            </div>
+                            <div class="goal-card" onclick="selectGoal(this, 'athletic')">
+                                <div class="goal-icon">⚡</div>
+                                <div class="goal-name">Athletic</div>
+                                <div class="goal-desc">Peak performance</div>
+                            </div>
+                            <div class="goal-card" onclick="selectGoal(this, 'maintain')">
+                                <div class="goal-icon">⚖️</div>
+                                <div class="goal-name">Maintain</div>
+                                <div class="goal-desc">Stay in shape</div>
+                            </div>
+                            <div class="goal-card" onclick="selectGoal(this, 'health')">
+                                <div class="goal-icon">❤️</div>
+                                <div class="goal-name">General Health</div>
+                                <div class="goal-desc">Feel better overall</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step-footer">
+                        <button class="btn-primary" onclick="nextOnboardingStep()">
+                            Continue
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Experience Level -->
+                <div class="onboarding-step" data-step="4">
+                    <div class="step-header">
+                        <button class="back-btn" onclick="prevOnboardingStep()">←</button>
+                        <div class="step-progress">
+                            <div class="progress-bar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="step-content">
+                        <h2 class="step-title">Experience Level</h2>
+                        <p class="step-description">How would you rate your fitness level?</p>
+                        
+                        <div class="level-list">
+                            <div class="level-card" onclick="selectLevel(this, 'beginner')">
+                                <div class="level-left">
+                                    <div class="level-icon">🌱</div>
+                                    <div>
+                                        <div class="level-name">Beginner</div>
+                                        <div class="level-desc">New to fitness training</div>
+                                    </div>
+                                </div>
+                                <div class="level-check"></div>
+                            </div>
+                            <div class="level-card" onclick="selectLevel(this, 'intermediate')">
+                                <div class="level-left">
+                                    <div class="level-icon">🚀</div>
+                                    <div>
+                                        <div class="level-name">Intermediate</div>
+                                        <div class="level-desc">6-12 months experience</div>
+                                    </div>
+                                </div>
+                                <div class="level-check"></div>
+                            </div>
+                            <div class="level-card" onclick="selectLevel(this, 'advanced')">
+                                <div class="level-left">
+                                    <div class="level-icon">🏆</div>
+                                    <div>
+                                        <div class="level-name">Advanced</div>
+                                        <div class="level-desc">1+ years training consistently</div>
+                                    </div>
+                                </div>
+                                <div class="level-check"></div>
+                            </div>
+                            <div class="level-card" onclick="selectLevel(this, 'elite')">
+                                <div class="level-left">
+                                    <div class="level-icon">👑</div>
+                                    <div>
+                                        <div class="level-name">Elite/Athlete</div>
+                                        <div class="level-desc">Professional level training</div>
+                                    </div>
+                                </div>
+                                <div class="level-check"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step-footer">
+                        <button class="btn-primary" onclick="completeOnboarding()">
+                            Start Training
+                            <span class="btn-icon">→</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <div class="screen" id="mainScreen">
+            
+            <!-- Top Navigation -->
+            <nav class="top-nav">
+                <div class="nav-logo">SMLDN</div>
+                <div class="nav-actions">
+                    <button class="nav-icon-btn" onclick="showNotifications()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="nav-profile" onclick="showProfile()">
+                        <div class="profile-avatar" id="navAvatar">JD</div>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                
+                <!-- Dashboard View -->
+                <div class="view active" id="dashboardView">
+                    <div class="content-container">
+                        
+                        <!-- Hero Section -->
+                        <div class="dashboard-hero">
+                            <div class="hero-greeting">
+                                <h1 class="greeting-text">Good <span id="timeOfDay">morning</span>, <span id="userName">Champion</span></h1>
+                                <p class="greeting-subtitle">Ready to dominate today's workout?</p>
+                            </div>
+                            <div class="hero-stats-mini">
+                                <div class="mini-stat">
+                                    <div class="mini-stat-value" id="streakCount">0</div>
+                                    <div class="mini-stat-label">Day Streak</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Today's Program -->
+                        <section class="section">
+                            <div class="section-header">
+                                <h2 class="section-title">Today's Program</h2>
+                                <button class="link-btn" onclick="viewAllWorkouts()">View all</button>
+                            </div>
+                            <div class="workout-card-featured" id="todayWorkout">
+                                <div class="workout-badge">RECOMMENDED</div>
+                                <div class="workout-info">
+                                    <h3 class="workout-title">Upper Body Hypertrophy</h3>
+                                    <div class="workout-meta">
+                                        <span class="meta-item">
+                                            <svg width="16" height="16" fill="currentColor"><circle cx="8" cy="8" r="7" opacity="0.2"/><text x="8" y="12" text-anchor="middle" font-size="10">⏱️</text></svg>
+                                            45 min
+                                        </span>
+                                        <span class="meta-item">
+                                            <svg width="16" height="16" fill="currentColor"><circle cx="8" cy="8" r="7" opacity="0.2"/><text x="8" y="12" text-anchor="middle" font-size="10">🔥</text></svg>
+                                            380 cal
+                                        </span>
+                                        <span class="meta-item">
+                                            <svg width="16" height="16" fill="currentColor"><circle cx="8" cy="8" r="7" opacity="0.2"/><text x="8" y="12" text-anchor="middle" font-size="10">💪</text></svg>
+                                            Advanced
+                                        </span>
+                                    </div>
+                                </div>
+                                <button class="btn-icon-round" onclick="startWorkout()">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </section>
+
+                        <!-- Quick Stats -->
+                        <section class="section">
+                            <h2 class="section-title">Your Progress</h2>
+                            <div class="stats-grid-modern">
+                                <div class="stat-card-modern">
+                                    <div class="stat-icon-wrapper orange">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M12 6v6l4 2"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value-large" id="totalWorkoutsCount">0</div>
+                                        <div class="stat-label-modern">Total Workouts</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card-modern">
+                                    <div class="stat-icon-wrapper red">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value-large" id="caloriesBurnedCount">0</div>
+                                        <div class="stat-label-modern">Calories Burned</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card-modern">
+                                    <div class="stat-icon-wrapper green">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                                        </svg>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value-large" id="avgDurationCount">0</div>
+                                        <div class="stat-label-modern">Avg Duration (min)</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card-modern">
+                                    <div class="stat-icon-wrapper purple">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value-large" id="leaderboardRank">#--</div>
+                                        <div class="stat-label-modern">Global Rank</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Quick Actions -->
+                        <section class="section">
+                            <h2 class="section-title">Quick Actions</h2>
+                            <div class="action-grid-modern">
+                                <button class="action-card-modern" onclick="showView('workoutView')">
+                                    <div class="action-icon-large">🏋️</div>
+                                    <div class="action-text">
+                                        <div class="action-name">AI Workout</div>
+                                        <div class="action-desc">Generate custom plan</div>
+                                    </div>
+                                </button>
+                                <button class="action-card-modern" onclick="showView('nutritionView')">
+                                    <div class="action-icon-large">🥗</div>
+                                    <div class="action-text">
+                                        <div class="action-name">Nutrition</div>
+                                        <div class="action-desc">Track your macros</div>
+                                    </div>
+                                </button>
+                                <button class="action-card-modern" onclick="showView('socialView')">
+                                    <div class="action-icon-large">🏆</div>
+                                    <div class="action-text">
+                                        <div class="action-name">Leaderboard</div>
+                                        <div class="action-desc">See rankings</div>
+                                    </div>
+                                </button>
+                                <button class="action-card-modern" onclick="showView('challengesView')">
+                                    <div class="action-icon-large">⚡</div>
+                                    <div class="action-text">
+                                        <div class="action-name">Challenges</div>
+                                        <div class="action-desc">Join community</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </section>
+
+                    </div>
+                </div>
+
+                <!-- Workout Generator View -->
+                <div class="view" id="workoutView">
+                    <div class="content-container">
+                        <div class="view-header">
+                            <button class="back-btn-view" onclick="showView('dashboardView')">←</button>
+                            <h1 class="view-title">AI Workout Generator</h1>
+                        </div>
+
+                        <div class="generator-card-pro">
+                            <div class="generator-header">
+                                <div class="gen-icon">🤖</div>
+                                <div>
+                                    <h3>Personalized Training Plan</h3>
+                                    <p>AI-powered periodization based on your goals</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Training Focus</label>
+                                <select class="form-input" id="workoutFocus">
+                                    <option value="strength">Strength Training</option>
+                                    <option value="hypertrophy">Muscle Hypertrophy</option>
+                                    <option value="endurance">Endurance</option>
+                                    <option value="power">Power & Explosiveness</option>
+                                    <option value="mixed">Mixed (Athletic)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Training Days Per Week</label>
+                                <div class="days-selector">
+                                    <button class="day-btn" onclick="selectDays(this, 3)">3</button>
+                                    <button class="day-btn" onclick="selectDays(this, 4)">4</button>
+                                    <button class="day-btn active" onclick="selectDays(this, 5)">5</button>
+                                    <button class="day-btn" onclick="selectDays(this, 6)">6</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Program Duration</label>
+                                <select class="form-input" id="programDuration">
+                                    <option value="4">4 Weeks (Mesocycle)</option>
+                                    <option value="8">8 Weeks (Standard)</option>
+                                    <option value="12">12 Weeks (Full Cycle)</option>
+                                </select>
+                            </div>
+
+                            <button class="btn-primary btn-large" onclick="generateWorkout()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                </svg>
+                                Generate My Program
+                            </button>
+                        </div>
+
+                        <!-- Generated Workout Plan -->
+                        <div class="workout-plan-container" id="workoutPlanContainer" style="display: none;">
+                            <div class="plan-header">
+                                <h3>Your Personalized Program</h3>
+                                <button class="btn-secondary-small" onclick="saveWorkoutPlan()">Save Plan</button>
+                            </div>
+                            <div id="workoutPlanContent"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Nutrition View -->
+                <div class="view" id="nutritionView">
+                    <div class="content-container">
+                        <div class="view-header">
+                            <button class="back-btn-view" onclick="showView('dashboardView')">←</button>
+                            <h1 class="view-title">Nutrition Tracker</h1>
+                        </div>
+
+                        <!-- Daily Summary -->
+                        <div class="nutrition-summary">
+                            <div class="summary-header">
+                                <h3>Today's Intake</h3>
+                                <div class="date-display" id="nutritionDate"></div>
+                            </div>
+                            <div class="calories-circle">
+                                <svg viewBox="0 0 200 200" class="circle-progress">
+                                    <circle cx="100" cy="100" r="90" fill="none" stroke="#1a1a1a" stroke-width="12"/>
+                                    <circle cx="100" cy="100" r="90" fill="none" stroke="#FF4500" stroke-width="12"
+                                            stroke-dasharray="565.48" stroke-dashoffset="282.74" 
+                                            stroke-linecap="round" transform="rotate(-90 100 100)" id="calorieCircle"/>
+                                </svg>
+                                <div class="circle-content">
+                                    <div class="circle-value" id="caloriesConsumed">0</div>
+                                    <div class="circle-label">/ <span id="caloriesTarget">2000</span> cal</div>
+                                </div>
+                            </div>
+
+                            <div class="macros-grid">
+                                <div class="macro-card">
+                                    <div class="macro-bar">
+                                        <div class="macro-progress protein" style="width: 0%" id="proteinBar"></div>
+                                    </div>
+                                    <div class="macro-info">
+                                        <div class="macro-label">Protein</div>
+                                        <div class="macro-value"><span id="proteinValue">0</span>g / <span id="proteinTarget">150</span>g</div>
+                                    </div>
+                                </div>
+                                <div class="macro-card">
+                                    <div class="macro-bar">
+                                        <div class="macro-progress carbs" style="width: 0%" id="carbsBar"></div>
+                                    </div>
+                                    <div class="macro-info">
+                                        <div class="macro-label">Carbs</div>
+                                        <div class="macro-value"><span id="carbsValue">0</span>g / <span id="carbsTarget">200</span>g</div>
+                                    </div>
+                                </div>
+                                <div class="macro-card">
+                                    <div class="macro-bar">
+                                        <div class="macro-progress fats" style="width: 0%" id="fatsBar"></div>
+                                    </div>
+                                    <div class="macro-info">
+                                        <div class="macro-label">Fats</div>
+                                        <div class="macro-value"><span id="fatsValue">0</span>g / <span id="fatsTarget">65</span>g</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Food -->
+                        <div class="add-food-section">
+                            <h3 class="section-title">Log Food</h3>
+                            <div class="quick-add-grid">
+                                <button class="quick-add-btn" onclick="showFoodSearch()">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <path d="m21
